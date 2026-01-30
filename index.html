@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI咨询身灵连结 - 脉轮能量绘图</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #6c5ce7; /* 灵性紫 */
+            --secondary-color: #00cec9; /* 疗愈蓝绿 */
+            --bg-color: #dfe6e9;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --accent: #fd79a8;
+        }
+
+        body {
+            /* 调整为适合简体中文的字体 */
+            font-family: "Microsoft YaHei", "SimHei", "PingFang SC", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .header-banner {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            padding: 40px 20px 60px;
+            text-align: center;
+            border-radius: 0 0 40px 40px;
+            box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        .header-banner h1 { margin: 0; font-size: 2.2rem; font-weight: 700; }
+        .header-banner p { margin-top: 10px; font-size: 1.1rem; opacity: 0.95; }
+
+        .container {
+            max-width: 900px;
+            margin: -40px auto 50px;
+            padding: 0 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        }
+
+        h2.section-title {
+            color: var(--primary-color);
+            border-left: 5px solid var(--secondary-color);
+            padding-left: 15px;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+        }
+
+        /* 题目区块样式 */
+        .question-category {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .question-category h3 {
+            color: #2d3436;
+            border-bottom: 2px solid #e1e1e1;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #f1f2f6;
+            border-color: var(--primary-color);
+        }
+
+        .checkbox-item input {
+            margin-right: 12px;
+            transform: scale(1.3);
+            accent-color: var(--primary-color);
+        }
+
+        /* 按钮通用样式 */
+        .btn-generate {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+            border: none;
+            text-decoration: none; /* 去除连结底线 */
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .btn-generate:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+
+        /* 颜色区分 */
+        .btn-submit { background: linear-gradient(to right, #6c5ce7, #a29bfe); color: white; box-shadow: 0 10px 20px rgba(108, 92, 231, 0.4); }
+        
+        .btn-booking { 
+            background: linear-gradient(to right, #ff7675, #d63031); 
+            color: white; 
+            box-shadow: 0 10px 20px rgba(214, 48, 49, 0.4); 
+            font-size: 1.3rem; /* 预约按钮大一点 */
+        }
+        
+        .btn-retest { background: #b2bec3; color: white; }
+
+        /* 结果页 */
+        #result-section { display: none; }
+
+        .charts-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-wrapper { grid-template-columns: 1fr; }
+        }
+
+        .chart-box {
+            background: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #eee;
+            height: 350px;
+            position: relative;
+        }
+
+        /* 建议卡片 */
+        .remedy-card {
+            border-top: 5px solid;
+            background: #fafafa;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .insight-tag {
+            display: inline-block;
+            background: #2d3436;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-right: 10px;
+        }
+
+        /* 咨询脚本区 */
+        .script-section {
+            background: #fff0f6;
+            border: 2px dashed #fd79a8;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .script-box {
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-left: 5px solid #fd79a8;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .badge-simple { background: #ffeaa7; color: #d35400; }
+        .badge-deep { background: #81ecec; color: #008080; }
+
+        .footer { text-align: center; color: #b2bec3; margin-top: 50px; padding-bottom: 20px;}
+    </style>
+</head>
+<body>
+
+<div class="header-banner">
+    <h1>VIVISPA 身心灵脉轮咨询</h1>
+    <p>心智脉轮能量绘图 — 从能量到肌肤的全面疗愈</p>
+</div>
+
+<div class="container" id="quiz-section">
+    <div class="card">
+        <h2 class="section-title">✨ 脉轮能量检测</h2>
+        <p>我们的身体是流动的能量场。请透过以下 AI 引导的自我探索，勾选您**当下**符合的感受。系统将为您描绘专属的能量图谱。</p>
+
+        <form id="chakraForm">
+            <div class="question-category">
+                <h3>1. 【身体状况困扰】(Physical Issues)</h3>
+                <div class="options-grid">
+                    <label class="checkbox-item"><input type="checkbox" name="root"> 容易下肢水肿无力</label>
+                    <label class="checkbox-item"><input type="checkbox" name="root"> 易胖体质</label>
+                    <label class="checkbox-item"><input type="checkbox" name="root"> 便秘</label>
+                    <label class="checkbox-item"><input type="checkbox" name="sacral"> 最近容易频尿</label>
+                    <label class="checkbox-item"><input type="checkbox" name="sacral"> 生理状况不顺</label>
+                    <label class="checkbox-item"><input type="checkbox" name="sacral"> 腰酸背痛</label>
+                    <label class="checkbox-item"><input type="checkbox" name="solar"> 胃酸过多胃胀气</label>
+                    <label class="checkbox-item"><input type="checkbox" name="solar"> 肠道不顺</label>
+                    <label class="checkbox-item"><input type="checkbox" name="solar"> 糖尿病问题</label>
+                    <label class="checkbox-item"><input type="checkbox" name="heart"> 感到容易胸闷</label>
+                    <label class="checkbox-item"><input type="checkbox" name="heart"> 容易手酸手麻</label>
+                    <label class="checkbox-item"><input type="checkbox" name="heart"> 呼吸较短/不顺</label>
+                    <label class="checkbox-item"><input type="checkbox" name="throat"> 容易感冒</label>
+                    <label class="checkbox-item"><input type="checkbox" name="throat"> 肩颈僵硬</label>
+                    <label class="checkbox-item"><input type="checkbox" name="throat"> 听力较弱</label>
+                    <label class="checkbox-item"><input type="checkbox" name="thirdEye"> 容易偏头痛</label>
+                    <label class="checkbox-item"><input type="checkbox" name="thirdEye"> 视力不好</label>
+                    <label class="checkbox-item"><input type="checkbox" name="thirdEye"> 睡眠质量差</label>
+                    <label class="checkbox-item"><input type="checkbox" name="crown"> 肌肉紧绷</label>
+                    <label class="checkbox-item"><input type="checkbox" name="crown"> 内分泌失调</label>
+                    <label class="checkbox-item"><input type="checkbox" name="crown"> 最近容易没有精神</label>
+                </div>
+            </div>
+
+            <div class="question-category">
+                <h3>2. 【身理状况阻碍】(Emotional Obstacles)</h3>
+                <div class="options-grid">
+                    <label class="checkbox-item"><input type="checkbox" name="root"> 最近容易感到紧张</label>
+                    <label class="checkbox-item"><input type="checkbox" name="root"> 最近容易焦虑</label>
+                    <label class="checkbox-item"><input type="checkbox" name="root"> 最近经常做噩梦</label>
+                    <label class="checkbox-item"><input type="checkbox" name="sacral"> 感到情绪压抑</label>
+                    <label class="checkbox-item"><input type="checkbox" name="sacral"> 缺乏创造力</label>
+                    <label class="checkbox-item"><input type="checkbox" name="sacral"> 容易生气</label>
+                    <label class="checkbox-item"><input type="checkbox" name="solar"> 经常感受压力大</label>
+                    <label class="checkbox-item"><input type="checkbox" name="solar"> 最近觉得无力感</label>
+                    <label class="checkbox-item"><input type="checkbox" name="solar"> 容易顺从</label>
+                    <label class="checkbox-item"><input type="checkbox" name="heart"> 在乎公平性</label>
+                    <label class="checkbox-item"><input type="checkbox" name="heart"> 不主动关心</label>
+                    <label class="checkbox-item"><input type="checkbox" name="heart"> 容易纠结</label>
+                    <label class="checkbox-item"><input type="checkbox" name="throat"> 不善沟通</label>
+                    <label class="checkbox-item"><input type="checkbox" name="throat"> 说话声音较小</label>
+                    <label class="checkbox-item"><input type="checkbox" name="throat"> 表达词汇较少</label>
+                    <label class="checkbox-item"><input type="checkbox" name="thirdEye"> 容易分心</label>
+                    <label class="checkbox-item"><input type="checkbox" name="thirdEye"> 容易犹豫不决</label>
+                    <label class="checkbox-item"><input type="checkbox" name="thirdEye"> 缺乏想象力</label>
+                    <label class="checkbox-item"><input type="checkbox" name="crown"> 容易疲倦</label>
+                    <label class="checkbox-item"><input type="checkbox" name="crown"> 觉得心里空虚</label>
+                    <label class="checkbox-item"><input type="checkbox" name="crown"> 学习力不稳定</label>
+                </div>
+            </div>
+
+            <div class="question-category">
+                <h3>3. 【心灵力量缺乏】(Spiritual Gaps)</h3>
+                <div class="options-grid">
+                    <label class="checkbox-item"><input type="checkbox" name="root"> 容易感到没有安全感</label>
+                    <label class="checkbox-item"><input type="checkbox" name="sacral"> 遇到事情感到没有想法</label>
+                    <label class="checkbox-item"><input type="checkbox" name="solar"> 比较没自信</label>
+                    <label class="checkbox-item"><input type="checkbox" name="heart"> 不容易相信别人</label>
+                    <label class="checkbox-item"><input type="checkbox" name="throat"> 害羞/不擅表达</label>
+                    <label class="checkbox-item"><input type="checkbox" name="thirdEye"> 记忆力差</label>
+                    <label class="checkbox-item"><input type="checkbox" name="crown"> 内心烦躁</label>
+                </div>
+            </div>
+
+            <button type="button" class="btn-generate btn-submit" onclick="calculateResults()">🔮 生成我的能量图谱</button>
+        </form>
+    </div>
+</div>
+
+<div class="container" id="result-section">
+    <div class="card">
+        <h2 class="section-title">📊 您的专属七脉轮能量图谱</h2>
+        <div class="charts-wrapper">
+            <div class="chart-box">
+                <canvas id="radarChart"></canvas>
+            </div>
+            <div class="chart-box">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+        <p style="text-align: center; color: #636e72;">
+            (左图：整体能量平衡雷达 / 右图：各脉轮能量高低条状图)<br>
+            数值越低代表阻塞越严重，需优先关照。
+        </p>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title">🌿 AI 能量平衡护理处方</h2>
+        <p>根据检测，我们标记出您目前**最需要关注的 2 个能量中心**：</p>
+        <div id="advice-container"></div>
+        <hr style="border:0; border-top:1px dashed #ccc; margin:30px 0;">
+        <div style="background:#f0fff4; padding:20px; border-radius:10px; border:1px solid #c6f6d5;">
+            <h4 style="margin:0 0 10px 0; color:#276749;">🌸 打造专属疗愈仪式</h4>
+            <p style="margin:0;">我们将上述推荐的精油、护理手法与对应的光谱仪整合，为您形成一个完整的多感官脉轮平衡仪式。</p>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 40px; padding-bottom: 20px;">
+        
+        <a href="#" target="_blank" class="btn-generate btn-booking">
+            📅 立即预约专属疗愈护理
+        </a>
+
+    </div>
+</div>
+
+<div class="footer">
+    <p>&copy; 2026 AI 智能美业咨询系统</p>
+</div>
+
+<script>
+    // 脉轮完整数据库
+    const chakraData = {
+        root: {
+            name: "海底轮",
+            color: "#ff4d4d", // 红
+            insight: "探测与大地连结的稳定感。代表海底轮可能失衡。",
+            remedy: "推荐使用【脉轮1号精油】，适用红光，进行深层放松的按摩，可以加强【腿部】时间重建安全感。"
+        },
+        sacral: {
+            name: "脐轮",
+            color: "#ff9f43", // 橙
+            insight: "探测情感与创造的流动性。代表脐轮可能阻塞。",
+            remedy: "推荐使用【2号脐轮精油】，适用橙光，可以加强【腹部或骨盆腔】时间，重启情感流动。"
+        },
+        solar: {
+            name: "胃轮",
+            color: "#feca57", // 黄
+            insight: "探测个人力量的中心。代表太阳神经丛能量不足。",
+            remedy: "推荐使用【3号胃轮精油】进行，适用黄光，可以加强【腹部或背部】时间增加按摩，点燃内在力量。"
+        },
+        heart: {
+            name: "心轮",
+            color: "#1dd1a1", // 绿
+            insight: "探测爱与慈悲的能量。代表心轮需要被滋养。",
+            remedy: "推荐使用【4号心轮精油】，适用绿光，可以加强【胸部与肩颈】的深度护理，学习敞开心房。"
+        },
+        throat: {
+            name: "喉轮",
+            color: "#54a0ff", // 蓝
+            insight: "探测真实表达的能力。代表喉轮需要被疏通。",
+            remedy: "推荐使用【5号喉轮精油】，适用蓝光，可以加强【肩颈及上背】护理，找回声音的力量。"
+        },
+        thirdEye: {
+            name: "眉心轮",
+            color: "#5f27cd", // 靛/紫
+            insight: "探测内在直觉与清晰度。代表眉心轮需要被唤醒。",
+            remedy: "推荐使用【6号眉心轮精油】，适用靛光或紫光，加强进行【额头与太阳穴】的舒压按摩，找回内在的指南针。"
+        },
+        crown: {
+            name: "顶轮",
+            color: "#c8d6e5", // 白/紫
+            insight: "探测灵性连结的状态。代表顶轮需要被启动。",
+            remedy: "推荐使用【7号顶轮精油】，适用白光或紫光，加强进行【头皮】舒压与放松护理，连结更高的智慧。"
+        }
+    };
+
+    function calculateResults() {
+        const chakraNames = ['root', 'sacral', 'solar', 'heart', 'throat', 'thirdEye', 'crown'];
+        let scoreMap = {};
+
+        // 动态计算分数
+        chakraNames.forEach(name => {
+            const totalQuestions = document.querySelectorAll(`input[name="${name}"]`).length;
+            const checkedCount = document.querySelectorAll(`input[name="${name}"]:checked`).length;
+            let score = 0;
+            if (totalQuestions > 0) {
+                score = ((totalQuestions - checkedCount) / totalQuestions) * 10;
+            } else {
+                score = 10;
+            }
+            scoreMap[name] = parseFloat(score.toFixed(1));
+        });
+
+        // 显示结果
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        window.scrollTo(0, 0);
+
+        // 绘图与建议
+        drawRadarChart(scoreMap);
+        drawBarChart(scoreMap);
+        generateAdvice(scoreMap);
+        updateScriptText(scoreMap);
+    }
+
+    function drawRadarChart(scores) {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['海底轮', '脐轮', '胃轮', '心轮', '喉轮', '眉心轮', '顶轮'],
+                datasets: [{
+                    label: '能量平衡度',
+                    data: Object.values(scores),
+                    backgroundColor: 'rgba(108, 92, 231, 0.2)',
+                    borderColor: '#6c5ce7',
+                    pointBackgroundColor: Object.values(chakraData).map(c => c.color),
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                scales: { r: { beginAtZero: true, max: 10, ticks: { display: false } } },
+                plugins: { legend: { display: false } },
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    function drawBarChart(scores) {
+        const ctx = document.getElementById('barChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['海底', '脐轮', '胃轮', '心轮', '喉轮', '眉心', '顶轮'],
+                datasets: [{
+                    label: '能量分数',
+                    data: Object.values(scores),
+                    backgroundColor: Object.values(chakraData).map(c => c.color),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true, max: 10 } },
+                plugins: { legend: { display: false } },
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    function generateAdvice(scores) {
+        const container = document.getElementById('advice-container');
+        container.innerHTML = '';
+        const sorted = Object.keys(scores).sort((a, b) => scores[a] - scores[b]);
+        const topIssues = sorted.slice(0, 2); 
+
+        topIssues.forEach(key => {
+            const info = chakraData[key];
+            const div = document.createElement('div');
+            div.className = 'remedy-card';
+            div.style.borderColor = info.color;
+            div.innerHTML = `
+                <h3 style="color:${info.color}; margin-top:0;">${info.name} (需优先关照)</h3>
+                <div style="margin-bottom:10px;">
+                    <span class="insight-tag">👁️ 能量透视</span>
+                    <span>${info.insight}</span>
+                </div>
+                <div>
+                    <span class="insight-tag" style="background:#d63031">💊 疗愈对策</span>
+                    <span style="font-weight:bold; color:#2d3436;">${info.remedy}</span>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function updateScriptText(scores) {
+        const sorted = Object.keys(scores).sort((a, b) => scores[a] - scores[b]);
+        const lowestChakraKey = sorted[0];
+        // 这里的逻辑主要用于更新潜在的文字高亮显示，若页面有对应class元素
+        if(chakraData[lowestChakraKey]) {
+             const chakraName = chakraData[lowestChakraKey].name;
+             const highlights = document.querySelectorAll('.highlight-chakra');
+             highlights.forEach(el => {
+                 el.textContent = chakraName;
+                 el.style.color = chakraData[lowestChakraKey].color;
+             });
+        }
+    }
+</script>
+
+</body>
+
+</html>
